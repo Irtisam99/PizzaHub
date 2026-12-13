@@ -1,0 +1,30 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { MotionConfig, motion } from "motion/react";
+
+type RevealProps = {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+};
+
+export default function Reveal({
+  children,
+  className,
+  delay = 0,
+}: RevealProps) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        initial={{ y: 12 }}
+        whileInView={{ y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.45, delay, ease: "easeOut" }}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
+  );
+}
