@@ -14,9 +14,9 @@ export default function Footer() {
             className="inline-flex items-center gap-2 text-xl font-bold tracking-tight"
             aria-label="PizzaHub home"
           >
-            <Pizza className="size-7 text-accent" aria-hidden="true" />
+            <Pizza className="size-7 text-red-300" aria-hidden="true" />
             <span>
-              Pizza<span className="text-accent">Hub</span>
+              Pizza<span className="text-red-300">Hub</span>
             </span>
           </Link>
           <p className="max-w-xs text-sm leading-6 text-background/75">
@@ -31,13 +31,13 @@ export default function Footer() {
           </h2>
           <ul className="space-y-3 text-sm text-background/75">
             <li>
-              <Link className="transition-colors hover:text-accent" href="/">
+              <Link className="transition-colors hover:text-red-300" href="/">
                 Home
               </Link>
             </li>
             <li>
               <Link
-                className="transition-colors hover:text-accent"
+                className="transition-colors hover:text-red-300"
                 href="/browse-menu"
               >
                 Browse Menu
@@ -53,7 +53,7 @@ export default function Footer() {
           <ul className="space-y-3 text-sm text-background/75">
             <li>
               <Link
-                className="transition-colors hover:text-accent"
+                className="transition-colors hover:text-red-300"
                 href="/sign-in"
               >
                 Sign In
@@ -61,7 +61,7 @@ export default function Footer() {
             </li>
             <li>
               <Link
-                className="transition-colors hover:text-accent"
+                className="transition-colors hover:text-red-300"
                 href="/sign-up"
               >
                 Create an Account
@@ -76,7 +76,7 @@ export default function Footer() {
           </h2>
           <a
             href={`mailto:${supportEmail}`}
-            className="text-sm text-background/75 transition-colors hover:text-accent"
+            className="text-sm text-background/75 transition-colors hover:text-red-300"
           >
             {supportEmail}
           </a>
@@ -87,7 +87,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on Instagram"
-              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaInstagram className="size-5" aria-hidden="true" />
             </a>
@@ -96,7 +96,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on Facebook"
-              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaFacebookF className="size-4" aria-hidden="true" />
             </a>
@@ -105,7 +105,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on X"
-              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaXTwitter className="size-4" aria-hidden="true" />
             </a>

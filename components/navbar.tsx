@@ -6,6 +6,7 @@ import { ChevronDown, Menu, Pizza, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardPath } from "@/lib/auth-redirect";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,28 +14,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-type UserRole = "customer" | "vendor" | "admin";
+import { toast } from "@/components/ui/toast";
 
 const publicLinks = [
   { href: "/", label: "Home" },
   { href: "/browse-menu", label: "Browse Menu" },
 ];
 
-function getDashboardHref(role: UserRole) {
-  return `/dashboard/${role}`;
-}
-
-function getUserRole(user: unknown): UserRole | null {
-  if (typeof user !== "object" || user === null || !("role" in user)) {
-    return null;
-  }
-
-  const role = user.role;
-  return role === "customer" || role === "vendor" || role === "admin"
-    ? role
-    : null;
-}
+const authServerConfigured = Boolean(process.env.NEXT_PUBLIC_BETTER_AUTH_URL);
 
 function getInitials(name: string) {
   return name
@@ -49,7 +36,7 @@ function getInitials(name: string) {
 export default function Navbar() {
   const { data: session, isPending, error: sessionError } = authClient.useSession();
   const user = session?.user ?? null;
-  const userRole = getUserRole(user);
+  const dashboardPath = getDashboardPath(user);
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -65,6 +52,11 @@ export default function Navbar() {
       if (error) {
         setLogoutError("Unable to log out. Please try again.");
       }
+      toast.add({
+        title: "Logged out",
+        description: "You have been successfully logged out.",
+        type: "success",
+      });
     } catch {
       setLogoutError("Unable to reach the authentication service. Please try again.");
     }
@@ -99,10 +91,10 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {!isPending && user ? (
             <>
-              {userRole && (
+              {dashboardPath && (
                 <Link
-                  href={getDashboardHref(userRole)}
-                  className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                  href={dashboardPath}
+                  className="rounded-md px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-primary/10"
                 >
                   Dashboard
                 </Link>
@@ -110,7 +102,10 @@ export default function Navbar() {
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={
-                    <Button variant="ghost" className="h-10 gap-2 rounded-full px-2" />
+                    <Button
+                      variant="ghost"
+                      className="h-10 gap-2 rounded-full px-2 hover:bg-primary/10 aria-expanded:bg-primary/10"
+                    />
                   }
                 >
                   <Avatar>
@@ -123,10 +118,8 @@ export default function Navbar() {
                   <ChevronDown className="size-4 text-muted-foreground" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
-                  {userRole && (
-                    <DropdownMenuItem
-                      render={<Link href={getDashboardHref(userRole)} />}
-                    >
+                  {dashboardPath && (
+                    <DropdownMenuItem render={<Link href={dashboardPath} />}>
                       Dashboard
                     </DropdownMenuItem>
                   )}
@@ -187,7 +180,7 @@ export default function Navbar() {
                 key={link.href}
                 href={link.href}
                 onClick={closeMenu}
-                className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-primary/10"
               >
                 {link.label}
               </Link>
@@ -195,11 +188,11 @@ export default function Navbar() {
 
             {!isPending && user ? (
               <>
-                {userRole && (
+                {dashboardPath && (
                   <Link
-                    href={getDashboardHref(userRole)}
+                    href={dashboardPath}
                     onClick={closeMenu}
-                    className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                    className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-primary/10"
                   >
                     Dashboard
                   </Link>
@@ -207,7 +200,7 @@ export default function Navbar() {
                 <Link
                   href="/profile"
                   onClick={closeMenu}
-                  className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                  className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-primary/10"
                 >
                   Profile Settings
                 </Link>
@@ -234,7 +227,7 @@ export default function Navbar() {
                 <Link
                   href="/sign-in"
                   onClick={closeMenu}
-                  className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="inline-flex h-9 flex-1 items-center justify-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
                   Sign In
                 </Link>
@@ -251,7 +244,7 @@ export default function Navbar() {
         </nav>
       )}
 
-      {(sessionError || logoutError) && (
+      {(logoutError || (authServerConfigured && sessionError)) && (
         <p className="px-4 pb-2 text-center text-sm text-destructive" role="alert">
           {logoutError ?? "Unable to connect to the authentication service."}
         </p>
