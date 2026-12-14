@@ -1,5 +1,6 @@
 import { Heart, MapPin, Search } from "lucide-react";
 import Reveal from "@/components/home/reveal";
+import SectionHeading from "@/components/shared/section-heading";
 
 const benefits = [
   {
@@ -30,20 +31,13 @@ export default function WhyChoose() {
       className="bg-background py-16 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <p className="inline-flex rounded-full bg-accent px-3.5 py-2 text-sm font-semibold text-accent-foreground">
-            Why locals choose us
-          </p>
-          <h2
+        <Reveal>
+          <SectionHeading
             id="why-choose-title"
-            className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-          >
-            Why Choose PizzaHub?
-          </h2>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Great pizza starts with great local choices. PizzaHub makes it easy
-            to discover nearby spots and find a meal you’ll love.
-          </p>
+            eyebrow="Why locals choose us"
+            title="Why Choose PizzaHub?"
+            description="Great pizza starts with great local choices. PizzaHub makes it easy to discover nearby spots and find a meal you’ll love."
+          />
         </Reveal>
 
         <div className="mt-10 grid gap-4 md:grid-cols-3">
