@@ -43,7 +43,7 @@ export default function Banner() {
               Fresh from local pizzerias
             </motion.p>
 
-            <motion.h1 variants={rise} id="home-banner-title" className="mt-6 text-5xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-6xl xl:text-7xl">
+            <motion.h1 variants={rise} id="home-banner-title" className="mt-6 text-4xl leading-[1.08] font-extrabold tracking-tight text-balance min-[420px]:text-5xl sm:text-6xl lg:text-5xl xl:text-6xl">
               Hot &amp; Fresh Pizza
               <span className="block bg-gradient-to-r from-primary via-primary to-chart-2 bg-clip-text pb-2 text-transparent">
                 Delivered to Your Door
