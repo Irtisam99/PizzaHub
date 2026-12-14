@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PizzaHub
 
-## Getting Started
+PizzaHub is a role based pizza ordering and delivery platform. Customers discover local pizza shops and place orders, restaurants publish their menus and handle requests, and admins review content and monitor payments.
 
-First, run the development server:
+## Links
+
+- Live site: _add after deployment_
+- Client repository: https://github.com/Irtisam99/PizzaHub
+- Server repository: https://github.com/Irtisam99/PizzaHub-Server
+
+## Features
+
+- Email and Google sign in with Better Auth; customer and vendor roles (admins cannot be registered publicly)
+- Server side route protection, so reloading a private page keeps you signed in
+- Public menu with search, category, location and price filters, plus price sorting
+- Item details with image gallery and order form; pay on delivery
+- Vendor dashboard: menu management with ImgBB uploads, orders, Stripe Premium subscription
+- Customer dashboard: order history, cancellation and status timeline
+- Admin dashboard: users, menu review, read only transactions
+- Charts on every overview, dark and light mode, responsive layout
+
+## Tech stack
+
+`next`, `react`, `typescript`, `tailwindcss`, `shadcn`, `@base-ui/react`, `better-auth`, `@better-auth/mongo-adapter`, `mongodb`, `motion`, `recharts`, `lucide-react`, `react-icons`
+
+## Run locally
+
+Start the [API server](https://github.com/Irtisam99/PizzaHub-Server) first, then:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create `.env` with these names (never commit it):
 
-## Learn More
+```
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=
+BETTER_AUTH_DB_URI=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+NEXT_PUBLIC_API_BASE_URL=
+# optional, defaults to pizzahubdb
+DB_NAME=
+```
 
-To learn more about Next.js, take a look at the following resources:
+Google OAuth redirect URI: `<BETTER_AUTH_URL>/api/auth/callback/google`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Challenge requirements
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Search and sorting.** The browse page keeps its filters in the URL and sends them to `GET /api/menu-items?search=&category=&location=&minPrice=&maxPrice=&sort=price_asc|price_desc&page=&limit=`.
 
-## Deploy on Vercel
+**JWT verification.** Better Auth's `jwt` plugin issues a one hour token from `/api/auth/token`. The client sends it as `Authorization: Bearer <token>`. Express verifies the signature against `/api/auth/jwks`, checks issuer, audience and expiry, then loads the user from MongoDB so role and block status are never taken from the client. Missing or invalid tokens get 401; wrong roles and blocked users get 403.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Optional features.** Dark/light mode and an order status timeline.
