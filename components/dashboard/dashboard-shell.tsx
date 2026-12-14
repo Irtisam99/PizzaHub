@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   ChartNoAxesCombined,
   ClipboardList,
   CreditCard,
   LayoutDashboard,
+  LogOut,
   Plus,
   Pizza,
   ShoppingBasket,
   Store,
+  UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
@@ -35,8 +36,11 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "@/components/ui/toast";
 
 type DashboardRole = "vendor" | "customer" | "admin";
+
+const profileLink = { label: "Profile settings", href: "/dashboard/profile", icon: UserRound };
 
 const roleNavigation: Record<
   DashboardRole,
@@ -48,16 +52,19 @@ const roleNavigation: Record<
     { label: "My menu items", href: "/dashboard/vendor/menu-items", icon: Pizza },
     { label: "Customer orders", href: "/dashboard/vendor/orders", icon: ClipboardList },
     { label: "Subscription", href: "/dashboard/vendor/subscription", icon: CreditCard },
+    profileLink,
   ],
   customer: [
     { label: "Overview", href: "/dashboard/customer", icon: LayoutDashboard },
-    { label: "My orders", href: "/dashboard/customer#orders", icon: ShoppingBasket },
+    { label: "My orders", href: "/dashboard/customer/orders", icon: ShoppingBasket },
+    profileLink,
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
-    { label: "Manage menu", href: "/dashboard/admin#menu", icon: Pizza },
-    { label: "Manage users", href: "/dashboard/admin#users", icon: Store },
-    { label: "Transactions", href: "/dashboard/admin#transactions", icon: CreditCard },
+    { label: "Manage users", href: "/dashboard/admin/users", icon: Store },
+    { label: "Manage menu", href: "/dashboard/admin/menu-items", icon: Pizza },
+    { label: "Transactions", href: "/dashboard/admin/transactions", icon: CreditCard },
+    profileLink,
   ],
 };
 
@@ -97,14 +104,18 @@ function DashboardNavItem({
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { data: session } = authClient.useSession();
-  const [currentHash, setCurrentHash] = useState("");
+  const router = useRouter();
 
-  useEffect(() => {
-    const updateHash = () => setCurrentHash(window.location.hash);
-    updateHash();
-    window.addEventListener("hashchange", updateHash);
-    return () => window.removeEventListener("hashchange", updateHash);
-  }, []);
+  async function handleLogout() {
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.add({ title: "Unable to log out", description: "Please try again.", type: "error" });
+      return;
+    }
+    toast.add({ title: "Logged out", type: "success" });
+    router.push("/");
+    router.refresh();
+  }
 
   const routeRole = pathname.split("/")[2];
   const role: DashboardRole = isDashboardRole(session?.user?.role)
@@ -150,17 +161,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             <SidebarGroupContent>
               <SidebarMenu>
                 {navigation.map((item) => {
-                  const [hrefPath, hrefHash] = item.href.split("#");
                   const nestedMenuRoute =
                     item.href === "/dashboard/vendor/menu-items" &&
                     pathname.startsWith(`${item.href}/`) &&
                     pathname !== `${item.href}/new`;
-                  const active =
-                    (pathname === hrefPath || nestedMenuRoute) &&
-                    (hrefHash
-                      ? currentHash === `#${hrefHash}` ||
-                        (hrefHash === "overview" && !currentHash)
-                      : true);
+                  const active = pathname === item.href || nestedMenuRoute;
 
                   return (
                     <DashboardNavItem
@@ -191,8 +196,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           </SidebarGroup>
         </SidebarContent>
 
-        {role === "vendor" && (
-          <SidebarFooter className="px-3 pb-4">
+        <SidebarFooter className="px-3 pb-4">
+          {role === "vendor" && (
             <div className="rounded-xl border border-primary/15 bg-primary/[0.06] p-3 group-data-[collapsible=icon]:hidden">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <ChartNoAxesCombined className="size-4 text-primary" />
@@ -208,6 +213,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 Explore plans <ArrowUpRight className="size-3.5" />
               </Link>
             </div>
+          )}
             <div className="flex items-center gap-2 rounded-xl px-1 py-2">
               <Avatar className="size-9">
                 <AvatarImage
@@ -221,8 +227,10 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 <p className="text-xs capitalize text-muted-foreground">{role}</p>
               </div>
             </div>
-          </SidebarFooter>
-        )}
+          <Button variant="outline" size="sm" className="group-data-[collapsible=icon]:hidden" onClick={handleLogout}>
+            <LogOut aria-hidden="true" /> Log out
+          </Button>
+        </SidebarFooter>
       </Sidebar>
 
       <SidebarInset className="min-w-0">

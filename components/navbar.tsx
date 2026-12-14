@@ -22,7 +22,17 @@ const publicLinks = [
   { href: "/browse-menu", label: "Browse Menu" },
 ];
 
-const authServerConfigured = Boolean(process.env.NEXT_PUBLIC_BETTER_AUTH_URL);
+const roleLinks = {
+  customer: [{ href: "/dashboard/customer/orders", label: "My Orders" }],
+  vendor: [
+    { href: "/dashboard/vendor/menu-items", label: "My Menu" },
+    { href: "/dashboard/vendor/orders", label: "Orders" },
+  ],
+  admin: [
+    { href: "/dashboard/admin/users", label: "Manage Users" },
+    { href: "/dashboard/admin/menu-items", label: "Manage Menu" },
+  ],
+};
 
 function getInitials(name: string) {
   return name
@@ -38,6 +48,7 @@ export default function Navbar() {
   const { data: session, isPending, error: sessionError } = authClient.useSession();
   const user = session?.user ?? null;
   const dashboardPath = getDashboardPath(user);
+  const links = [...publicLinks, ...(user ? (roleLinks[user.role as keyof typeof roleLinks] ?? []) : [])];
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -52,6 +63,7 @@ export default function Navbar() {
       const { error } = await authClient.signOut();
       if (error) {
         setLogoutError("Unable to log out. Please try again.");
+        return;
       }
       toast.add({
         title: "Logged out",
@@ -59,6 +71,7 @@ export default function Navbar() {
         type: "success",
       });
       route.push("/");
+      route.refresh();
     } catch {
       setLogoutError("Unable to reach the authentication service. Please try again.");
     }
@@ -79,7 +92,7 @@ export default function Navbar() {
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-          {publicLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -125,7 +138,7 @@ export default function Navbar() {
                       Dashboard
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem render={<Link href="/profile" />}>
+                  <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
                     Profile Settings
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -177,7 +190,7 @@ export default function Navbar() {
           aria-label="Mobile navigation"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {publicLinks.map((link) => (
+            {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -200,7 +213,7 @@ export default function Navbar() {
                   </Link>
                 )}
                 <Link
-                  href="/profile"
+                  href="/dashboard/profile"
                   onClick={closeMenu}
                   className="rounded-md px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-primary/10"
                 >
@@ -246,7 +259,7 @@ export default function Navbar() {
         </nav>
       )}
 
-      {(logoutError || (authServerConfigured && sessionError)) && (
+      {(logoutError || sessionError) && (
         <p className="px-4 pb-2 text-center text-sm text-destructive" role="alert">
           {logoutError ?? "Unable to connect to the authentication service."}
         </p>
