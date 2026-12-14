@@ -1,10 +1,11 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { auth, ensureDatabase } from "@/lib/auth";
 import type { Role } from "@/lib/types";
 
 export async function getUser() {
+  await ensureDatabase();
   const session = await auth.api.getSession({ headers: await headers() });
   return session?.user ?? null;
 }

@@ -7,6 +7,15 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 const client = new MongoClient(process.env.BETTER_AUTH_DB_URI as string);
 const db = client.db(process.env.DB_NAME || "pizzahubdb");
 
+/**
+ * Call before touching the database. If a first connection attempt fails, the driver
+ * stays closed until connect() is called again, so a serverless instance would keep
+ * failing. This is a no-op while the connection is healthy.
+ */
+export async function ensureDatabase() {
+  await client.connect();
+}
+
 /** Remembers the role picked on the sign-up page while the user is away at Google. */
 const SIGNUP_ROLE_COOKIE = "ph_signup_role";
 
