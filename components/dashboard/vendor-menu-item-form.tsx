@@ -21,101 +21,69 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  menuCategories,
-  useVendorDashboard,
-  type VendorMenuItem,
-} from "@/components/dashboard/vendor-data";
+import { ErrorState, PageLoader } from "@/components/shared/states";
+import { Spinner } from "@/components/ui/spinner";
+import { useApi } from "@/hooks/use-api";
+import { api, errorMessage } from "@/lib/api";
+import { menuCategories, type MenuItem } from "@/lib/types";
 import { VendorPageHeading } from "@/components/dashboard/vendor-ui";
 import { toast } from "@/components/ui/toast";
 
-function getInitialForm(item?: VendorMenuItem) {
-  return {
-    name: item?.name ?? "",
-    category: item?.category ?? "",
+const MAX_SIZE = 2 * 1024 * 1024;
+const MAX_TOTAL = 4 * 1024 * 1024;
+
+export default function VendorMenuItemForm({ itemId }: { itemId?: string }) {
+  if (!itemId) return <ItemForm />;
+  return <EditItem itemId={itemId} />;
+}
+
+function EditItem({ itemId }: { itemId: string }) {
+  const { data, error, loading } = useApi<MenuItem>(`/api/vendor/menu-items/${encodeURIComponent(itemId)}`);
+  if (loading) return <PageLoader label="Loading menu item..." />;
+  if (error || !data) return <ErrorState message={error ?? "Menu item not found."} />;
+  return <ItemForm item={data} />;
+}
+
+function ItemForm({ item }: { item?: MenuItem }) {
+  const router = useRouter();
+  const [form, setForm] = useState({
+    itemName: item?.itemName ?? "",
+    category: (item?.category ?? "") as string,
     description: item?.description ?? "",
     price: item ? String(item.price) : "",
     location: item?.location ?? "",
-    imageName: item?.imageName ?? "",
-  };
-}
+  });
+  const [files, setFiles] = useState<File[]>([]);
+  const [saving, setSaving] = useState(false);
 
-export default function VendorMenuItemForm({
-  itemId,
-}: {
-  itemId?: string;
-}) {
-  const router = useRouter();
-  const { menuItems } = useVendorDashboard();
-  const item = itemId ? menuItems.find((current) => current.id === itemId) : undefined;
-  const [form, setForm] = useState(() => getInitialForm(item));
-  const [imageName, setImageName] = useState(form.imageName);
-
-  if (itemId && !item) {
-    return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Menu item not found</CardTitle>
-            <CardDescription>
-              It may have been deleted.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button variant="outline" onClick={() => router.push("/dashboard/vendor/menu-items")}>
-              <ArrowLeft aria-hidden="true" />
-              Back to menu items
-            </Button>
-          </CardContent>
-        </Card>
-      </main>
-    );
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form.category) {
-      toast.add({
-        title: "Choose a category",
-        description: "Select a category before saving this menu item.",
-        type: "error",
-      });
-      return;
+    const fail = (title: string, description: string) => toast.add({ title, description, type: "error" });
+
+    if (!form.category) return fail("Choose a category", "Select a category before saving.");
+    if (!(Number(form.price) > 0)) return fail("Enter a valid price", "The price must be greater than zero.");
+    if (!item && !files.length) return fail("Add an image", "Upload at least one photo of the item.");
+    if (files.length > 4) return fail("Too many images", "Upload up to 4 images.");
+    if (files.some((file) => file.size > MAX_SIZE) || files.reduce((sum, f) => sum + f.size, 0) > MAX_TOTAL) {
+      return fail("Images too large", "Each image must be under 2 MB and 4 MB in total.");
     }
 
-    const category = menuCategories.find(
-      (candidate) => candidate === form.category,
-    );
-    if (!category) {
-      toast.add({
-        title: "Choose a valid category",
-        description: "Select one of the available menu categories.",
-        type: "error",
+    const body = new FormData();
+    Object.entries(form).forEach(([key, value]) => body.set(key, value));
+    files.forEach((file) => body.append("images", file));
+
+    setSaving(true);
+    try {
+      await api(item ? `/api/vendor/menu-items/${item.id}` : "/api/vendor/menu-items", {
+        method: item ? "PATCH" : "POST",
+        body,
       });
-      return;
+      toast.add({ title: item ? "Changes submitted for review" : "Item submitted for approval", type: "success" });
+      router.push("/dashboard/vendor/menu-items");
+    } catch (error) {
+      fail("Item not saved", errorMessage(error));
+      setSaving(false);
     }
-
-    const price = Number(form.price);
-    if (!Number.isFinite(price) || price <= 0) {
-      toast.add({
-        title: "Enter a valid price",
-        description: "The item price must be greater than zero.",
-        type: "error",
-      });
-      return;
-    }
-
-    toast.add({
-      title: "Item not saved",
-      description:
-        "Connect the vendor menu API and ImgBB upload before saving items.",
-      type: "error",
-    });
-
-    const formData = new FormData(event.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-
-    console.log("Form submitted:", data);
   }
 
   return (
@@ -143,7 +111,7 @@ export default function VendorMenuItemForm({
           <CardHeader>
             <CardTitle className="text-base">Item details</CardTitle>
             <CardDescription>
-              New items are submitted as pending and require admin approval.
+              New and edited items are pending until an admin approves them.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -155,11 +123,11 @@ export default function VendorMenuItemForm({
                     id="item-name"
                     required
                     maxLength={80}
-                    value={form.name}
+                    value={form.itemName}
                     onChange={(event) =>
                       setForm((current) => ({
                         ...current,
-                        name: event.target.value,
+                        itemName: event.target.value,
                       }))
                     }
                     placeholder="Enter item name"
@@ -250,28 +218,22 @@ export default function VendorMenuItemForm({
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium">
-                        {imageName || "Upload a clear image of your item"}
+                        {files.length ? files.map((file) => file.name).join(", ") : "Upload clear photos of your item"}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        JPG, PNG, or WebP. The image is required for new items.
+                        JPG, PNG or WebP, up to 4 images of 2 MB each.{item ? " New images replace the current ones." : ""}
                       </p>
                     </div>
                     <Input
                       id="item-image"
                       type="file"
                       accept="image/png,image/jpeg,image/webp"
-                      required={!item}
+                      multiple
                       className="h-auto max-w-full sm:max-w-64"
-                      onChange={(event) =>
-                        setImageName(event.target.files?.[0]?.name ?? item?.imageName ?? "")
-                      }
+                      onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
                     />
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  ImgBB upload is not connected yet. The selected file name is
-                  shown, but the file is not uploaded.
-                </p>
               </div>
 
               <div className="flex flex-col-reverse gap-2 border-t pt-5 sm:flex-row sm:justify-end">
@@ -282,8 +244,9 @@ export default function VendorMenuItemForm({
                 >
                   Cancel
                 </Button>
-                <Button type="submit">
-                  {item ? "Save changes" : "Add pending item"}
+                <Button type="submit" disabled={saving}>
+                  {saving && <Spinner />}
+                  {saving ? "Uploading..." : item ? "Save changes" : "Add pending item"}
                 </Button>
               </div>
             </form>
