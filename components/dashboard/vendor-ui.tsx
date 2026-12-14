@@ -15,19 +15,20 @@ export function VendorPageHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl border border-border/70 bg-gradient-to-br from-accent/80 via-card to-secondary/60 p-6 shadow-sm sm:flex-row sm:items-end sm:p-8">
+      <span aria-hidden="true" className="pointer-events-none absolute -top-16 -right-10 size-48 animate-spin-slow rounded-full border-2 border-dashed border-primary/25" />
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
           {eyebrow}
         </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-4xl">
           {title}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground sm:text-base">
           {description}
         </p>
       </div>
-      {action}
+      {action && <div className="relative">{action}</div>}
     </div>
   );
 }

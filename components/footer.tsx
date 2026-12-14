@@ -6,8 +6,10 @@ const supportEmail = "pizzahub@gmail.com";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#2d241f] text-[#fff8f0]">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <footer className="relative overflow-hidden bg-[#2d241f] text-[#fff8f0]">
+      <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-[#b83227] via-[#e9a23b] to-[#b83227]" />
+      <Pizza aria-hidden="true" className="pointer-events-none absolute -right-16 -bottom-20 size-80 animate-spin-slow text-[#fff8f0]/5" />
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div className="space-y-4">
           <Link
             href="/"
@@ -31,13 +33,13 @@ export default function Footer() {
           </h2>
           <ul className="space-y-3 text-sm text-[#fff8f0]/75">
             <li>
-              <Link className="transition-colors hover:text-red-300" href="/">
+              <Link className="inline-block transition-all hover:translate-x-1 hover:text-red-300" href="/">
                 Home
               </Link>
             </li>
             <li>
               <Link
-                className="transition-colors hover:text-red-300"
+                className="inline-block transition-all hover:translate-x-1 hover:text-red-300"
                 href="/browse-menu"
               >
                 Browse Menu
@@ -53,7 +55,7 @@ export default function Footer() {
           <ul className="space-y-3 text-sm text-[#fff8f0]/75">
             <li>
               <Link
-                className="transition-colors hover:text-red-300"
+                className="inline-block transition-all hover:translate-x-1 hover:text-red-300"
                 href="/sign-in"
               >
                 Sign In
@@ -61,7 +63,7 @@ export default function Footer() {
             </li>
             <li>
               <Link
-                className="transition-colors hover:text-red-300"
+                className="inline-block transition-all hover:translate-x-1 hover:text-red-300"
                 href="/sign-up"
               >
                 Create an Account
@@ -87,7 +89,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on Instagram"
-              className="flex size-9 items-center justify-center rounded-full text-[#fff8f0]/75 transition-colors hover:bg-[#fff8f0]/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="flex size-9 items-center justify-center rounded-full bg-[#fff8f0]/10 text-[#fff8f0]/75 transition-all hover:-translate-y-1 hover:bg-[#b83227] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaInstagram className="size-5" aria-hidden="true" />
             </a>
@@ -96,7 +98,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on Facebook"
-              className="flex size-9 items-center justify-center rounded-full text-[#fff8f0]/75 transition-colors hover:bg-[#fff8f0]/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="flex size-9 items-center justify-center rounded-full bg-[#fff8f0]/10 text-[#fff8f0]/75 transition-all hover:-translate-y-1 hover:bg-[#b83227] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaFacebookF className="size-4" aria-hidden="true" />
             </a>
@@ -105,7 +107,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on X"
-              className="flex size-9 items-center justify-center rounded-full text-[#fff8f0]/75 transition-colors hover:bg-[#fff8f0]/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="flex size-9 items-center justify-center rounded-full bg-[#fff8f0]/10 text-[#fff8f0]/75 transition-all hover:-translate-y-1 hover:bg-[#b83227] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaXTwitter className="size-4" aria-hidden="true" />
             </a>
