@@ -36,7 +36,6 @@ export default function SignUpForm() {
     const profileImage = String(formData.get("profileImage") ?? "").trim();
     const password = String(formData.get("password") ?? "");
     const confirmPassword = String(formData.get("confirmPassword") ?? "");
-    const roleValue = formData.get("role");
 
     if (!name) {
       showError("Full name required", "Enter your full name.");
@@ -70,11 +69,6 @@ export default function SignUpForm() {
       return;
     }
 
-    if (roleValue !== "customer" && roleValue !== "vendor") {
-      showError("Choose an account role", "Select Customer or Restaurant owner.");
-      return;
-    }
-
     setSubmitting(true);
     try {
       const { error } = await authClient.signUp.email({
@@ -82,7 +76,8 @@ export default function SignUpForm() {
         email,
         password,
         image: profileImage || undefined,
-        role: roleValue,
+        // The role picker sits above both sign-up options, outside the form.
+        role: accountRole,
       });
 
       if (error) {
