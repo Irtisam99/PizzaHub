@@ -37,7 +37,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useVendorDashboard } from "@/components/dashboard/vendor-data";
+import { ErrorState, PageLoader } from "@/components/shared/states";
+import { useApi } from "@/hooks/use-api";
+import { api, errorMessage } from "@/lib/api";
+import type { MenuItem } from "@/lib/types";
 import {
   formatPrice,
   LocationText,
@@ -48,7 +51,10 @@ import {
 import { toast } from "@/components/ui/toast";
 
 export default function VendorMenuItems() {
-  const { menuItems, activeItems } = useVendorDashboard();
+  const { data, error, loading, reload } = useApi<MenuItem[]>("/api/vendor/menu-items");
+  const menuItems = useMemo(() => data ?? [], [data]);
+  const activeItems = menuItems.filter((item) => item.status === "approved").length;
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -60,7 +66,7 @@ export default function VendorMenuItems() {
         const term = search.trim().toLowerCase();
         const searchMatch =
           !term ||
-          item.name.toLowerCase().includes(term) ||
+          item.itemName.toLowerCase().includes(term) ||
           item.category.toLowerCase().includes(term);
         return statusMatch && searchMatch;
       }),
@@ -68,22 +74,30 @@ export default function VendorMenuItems() {
   );
   const itemToDelete = menuItems.find((item) => item.id === deleteId);
 
-  function handleAvailability() {
-    toast.add({
-      title: "Availability is not connected",
-      description: "Connect the menu API before changing item availability.",
-      type: "error",
-    });
+  async function handleAvailability(item: MenuItem, available: boolean) {
+    setBusyId(item.id);
+    try {
+      await api(`/api/vendor/menu-items/${item.id}/availability`, { method: "PATCH", body: { available } });
+      toast.add({ title: available ? "Item is available again" : "Item hidden from customers", type: "success" });
+      reload();
+    } catch (error) {
+      toast.add({ title: "Availability not changed", description: errorMessage(error), type: "error" });
+    } finally {
+      setBusyId(null);
+    }
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!deleteId) return;
-    toast.add({
-      title: "Delete is not connected",
-      description: "Connect the menu API before deleting an item.",
-      type: "error",
-    });
+    const id = deleteId;
     setDeleteId(null);
+    try {
+      await api(`/api/vendor/menu-items/${id}`, { method: "DELETE" });
+      toast.add({ title: "Menu item deleted", type: "success" });
+      reload();
+    } catch (error) {
+      toast.add({ title: "Item not deleted", description: errorMessage(error), type: "error" });
+    }
   }
 
   return (
@@ -137,12 +151,17 @@ export default function VendorMenuItems() {
                   <SelectItem value="approved">Approved</SelectItem>
                   <SelectItem value="pending">Pending</SelectItem>
                   <SelectItem value="rejected">Rejected</SelectItem>
+                  <SelectItem value="inactive">Inactive</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </CardHeader>
 
-          {filteredItems.length ? (
+          {loading ? (
+            <PageLoader label="Loading your menu..." />
+          ) : error ? (
+            <ErrorState message={error} onRetry={reload} />
+          ) : filteredItems.length ? (
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -161,7 +180,7 @@ export default function VendorMenuItems() {
                       <div className="flex items-center gap-3">
                         <MenuArtwork index={index} />
                         <div>
-                          <p className="font-medium text-foreground">{item.name}</p>
+                          <p className="font-medium text-foreground">{item.itemName}</p>
                           <LocationText>{item.location}</LocationText>
                         </div>
                       </div>
@@ -178,17 +197,13 @@ export default function VendorMenuItems() {
                     <TableCell>
                       <div className="flex items-center gap-2">
                         <Switch
-                          checked={item.available}
-                          disabled={item.status !== "approved"}
-                          onCheckedChange={handleAvailability}
-                          aria-label={`Set ${item.name} availability`}
+                          checked={item.status === "approved"}
+                          disabled={busyId === item.id || !["approved", "inactive"].includes(item.status)}
+                          onCheckedChange={(checked) => handleAvailability(item, checked)}
+                          aria-label={`Set ${item.itemName} availability`}
                         />
                         <span className="text-xs text-muted-foreground">
-                          {item.status !== "approved"
-                            ? "Unavailable"
-                            : item.available
-                              ? "Available"
-                              : "Hidden"}
+                          {item.status === "approved" ? "Available" : item.status === "inactive" ? "Hidden" : "Unavailable"}
                         </span>
                       </div>
                     </TableCell>
@@ -210,7 +225,7 @@ export default function VendorMenuItems() {
                           variant="ghost"
                           size="icon-sm"
                           className="text-muted-foreground hover:text-destructive"
-                          aria-label={`Delete ${item.name}`}
+                          aria-label={`Delete ${item.itemName}`}
                           onClick={() => setDeleteId(item.id)}
                         >
                           <Trash2 aria-hidden="true" />
@@ -248,11 +263,10 @@ export default function VendorMenuItems() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Delete {itemToDelete?.name ?? "this menu item"}?
+              Delete {itemToDelete?.itemName ?? "this menu item"}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Delete the item from your menu? The action will be available when
-              the menu API is connected.
+              This removes the item permanently and rejects any pending orders for it.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

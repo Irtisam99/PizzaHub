@@ -1,7 +1,7 @@
 import { MapPin, Pizza } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import type { MenuStatus, OrderStatus } from "@/components/dashboard/vendor-data";
+import type { MenuStatus, OrderStatus } from "@/lib/types";
 
 export function VendorPageHeading({
   eyebrow,
@@ -43,6 +43,7 @@ export function VendorStatusBadge({
     pending: "border-amber-200 bg-amber-50 text-amber-800",
     rejected: "border-red-200 bg-red-50 text-red-700",
     cancelled: "border-stone-200 bg-stone-100 text-stone-600",
+    inactive: "border-stone-200 bg-stone-100 text-stone-600",
   };
 
   return (
@@ -72,9 +73,7 @@ export function MenuArtwork({ index = 0 }: { index?: number }) {
   );
 }
 
-export function formatPrice(price: number) {
-  return `৳${price.toLocaleString("en-BD")}`;
-}
+export { formatPrice } from "@/lib/format";
 
 export function LocationText({ children }: { children: ReactNode }) {
   return (
