@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { useRouter } from "next/navigation";
 
 const publicLinks = [
   { href: "/", label: "Home" },
@@ -43,7 +44,7 @@ export default function Navbar() {
   function closeMenu() {
     setMenuOpen(false);
   }
-
+  const route = useRouter();
   async function handleLogout() {
     setLogoutError(null);
 
@@ -57,6 +58,7 @@ export default function Navbar() {
         description: "You have been successfully logged out.",
         type: "success",
       });
+      route.push("/");
     } catch {
       setLogoutError("Unable to reach the authentication service. Please try again.");
     }
