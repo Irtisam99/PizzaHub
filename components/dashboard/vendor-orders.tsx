@@ -153,6 +153,7 @@ export default function VendorOrders() {
                     </TableCell>
                     <TableCell className="min-w-48 whitespace-normal">
                       <p className="font-medium">{order.itemName}</p>
+                      {order.itemRemoved && <p className="text-xs text-destructive">No longer on the menu</p>}
                       <p className="mt-0.5 max-w-56 text-xs text-muted-foreground">
                         {order.message}
                       </p>

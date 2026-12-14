@@ -139,7 +139,7 @@ export default function AdminMenuItems() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {toDelete?.itemName}?</AlertDialogTitle>
-            <AlertDialogDescription>This cannot be undone. Pending orders for it will be rejected.</AlertDialogDescription>
+            <AlertDialogDescription>This cannot be undone. Its pending and upcoming accepted orders will be cancelled.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep item</AlertDialogCancel>

@@ -68,6 +68,7 @@ export default function CustomerOrders() {
                       <div>
                         <p className="font-medium">{order.itemName}</p>
                         <p className="text-xs text-muted-foreground">{formatPrice(order.price)}</p>
+                        {order.itemRemoved && <p className="text-xs text-destructive">No longer on the menu</p>}
                       </div>
                     </div>
                   </TableCell>

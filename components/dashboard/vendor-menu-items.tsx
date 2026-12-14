@@ -266,7 +266,7 @@ export default function VendorMenuItems() {
               Delete {itemToDelete?.itemName ?? "this menu item"}?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This removes the item permanently and rejects any pending orders for it.
+              This removes the item permanently and cancels its pending and upcoming accepted orders.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

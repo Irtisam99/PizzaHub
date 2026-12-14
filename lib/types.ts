@@ -45,6 +45,7 @@ export type Order = {
   itemId: string;
   itemName: string;
   itemImage: string | null;
+  itemRemoved: boolean;
   price: number;
   vendor: { id: string; name: string; email: string } | null;
   customer: { id: string; name: string; email: string; image: string | null } | null;
