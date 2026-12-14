@@ -25,7 +25,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useVendorDashboard } from "@/components/dashboard/vendor-data";
+import { ErrorState, PageLoader } from "@/components/shared/states";
+import { useApi } from "@/hooks/use-api";
+import { api, errorMessage } from "@/lib/api";
+import { formatDate, initials } from "@/lib/format";
+import type { Order } from "@/lib/types";
 import {
   VendorPageHeading,
   VendorStatusBadge,
@@ -33,7 +37,9 @@ import {
 import { toast } from "@/components/ui/toast";
 
 export default function VendorOrders() {
-  const { orders } = useVendorDashboard();
+  const { data, error, loading, reload } = useApi<Order[]>("/api/vendor/orders");
+  const orders = useMemo(() => data ?? [], [data]);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
 
@@ -44,8 +50,8 @@ export default function VendorOrders() {
         const term = search.trim().toLowerCase();
         const searchMatch =
           !term ||
-          order.customer.toLowerCase().includes(term) ||
-          order.item.toLowerCase().includes(term) ||
+          (order.customer?.name.toLowerCase().includes(term) ?? false) ||
+          order.itemName.toLowerCase().includes(term) ||
           order.id.toLowerCase().includes(term);
         return statusMatch && searchMatch;
       }),
@@ -55,12 +61,17 @@ export default function VendorOrders() {
     (order) => order.status === "pending",
   ).length;
 
-  function respond(orderId: string, status: "accepted" | "rejected") {
-    toast.add({
-      title: "Order actions are not connected",
-      description: `Order ${orderId} was not ${status}. Connect the orders API to respond.`,
-      type: "error",
-    });
+  async function respond(orderId: string, status: "accepted" | "rejected") {
+    setBusyId(orderId);
+    try {
+      await api(`/api/vendor/orders/${orderId}`, { method: "PATCH", body: { status } });
+      toast.add({ title: `Order ${status}`, type: "success" });
+    } catch (error) {
+      toast.add({ title: "Order not updated", description: errorMessage(error), type: "error" });
+    } finally {
+      setBusyId(null);
+      reload();
+    }
   }
 
   return (
@@ -107,7 +118,11 @@ export default function VendorOrders() {
               </Select>
             </div>
           </CardHeader>
-          {filteredOrders.length ? (
+          {loading ? (
+            <PageLoader label="Loading orders..." />
+          ) : error ? (
+            <ErrorState message={error} onRetry={reload} />
+          ) : filteredOrders.length ? (
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -124,29 +139,29 @@ export default function VendorOrders() {
                     <TableCell className="min-w-40">
                       <div className="flex items-center gap-2.5">
                         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
-                          {order.initials}
+                          {initials(order.customer?.name ?? "?")}
                         </div>
                         <div>
                           <p className="font-medium text-foreground">
-                            {order.customer}
+                            {order.customer?.name ?? "Deleted user"}
                           </p>
                           <p className="text-xs text-muted-foreground">
-                            {order.id} · {order.requestedAt}
+                            {order.customer?.email} · {formatDate(order.createdAt)}
                           </p>
                         </div>
                       </div>
                     </TableCell>
                     <TableCell className="min-w-48 whitespace-normal">
-                      <p className="font-medium">{order.item}</p>
+                      <p className="font-medium">{order.itemName}</p>
                       <p className="mt-0.5 max-w-56 text-xs text-muted-foreground">
                         {order.message}
                       </p>
                     </TableCell>
                     <TableCell className="min-w-48 whitespace-normal">
-                      <p className="font-medium">{order.deliveryDate}</p>
+                      <p className="font-medium">{formatDate(order.deliveryDate)}</p>
                       <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                         <MapPin className="size-3 shrink-0" aria-hidden="true" />
-                        {order.address}
+                        {order.deliveryAddress}
                       </p>
                     </TableCell>
                     <TableCell>
@@ -158,8 +173,9 @@ export default function VendorOrders() {
                           <Button
                             size="sm"
                             className="h-7 px-2"
+                            disabled={busyId === order.id}
                             onClick={() => respond(order.id, "accepted")}
-                            aria-label={`Accept order ${order.id}`}
+                            aria-label={`Accept order for ${order.itemName}`}
                           >
                             <Check aria-hidden="true" />
                             <span className="hidden sm:inline">Accept</span>
@@ -168,15 +184,16 @@ export default function VendorOrders() {
                             size="icon-sm"
                             variant="ghost"
                             className="text-muted-foreground hover:text-destructive"
+                            disabled={busyId === order.id}
                             onClick={() => respond(order.id, "rejected")}
-                            aria-label={`Reject order ${order.id}`}
+                            aria-label={`Reject order for ${order.itemName}`}
                           >
                             <X aria-hidden="true" />
                           </Button>
                         </div>
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          Responded
+                          {order.status === "cancelled" ? "Cancelled" : "Responded"}
                         </span>
                       )}
                     </TableCell>
