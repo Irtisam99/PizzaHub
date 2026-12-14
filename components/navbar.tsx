@@ -16,7 +16,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { MotionConfig, motion } from "motion/react";
 
 const publicLinks = [
   { href: "/", label: "Home" },
@@ -53,6 +54,8 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
+  const pathname = usePathname();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   function closeMenu() {
     setMenuOpen(false);
   }
@@ -79,32 +82,48 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 shadow-sm shadow-foreground/5 backdrop-blur-xl">
+      {/* Equal side columns keep the links exactly in the middle. */}
+      <div className="mx-auto grid h-18 max-w-7xl grid-cols-[1fr_auto] items-center px-4 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 text-xl font-bold tracking-tight text-foreground"
+          className="group flex items-center gap-2.5 justify-self-start text-xl font-bold tracking-tight text-foreground"
           aria-label="PizzaHub home"
         >
-          <Pizza className="size-7 text-primary" aria-hidden="true" />
+          <span className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-chart-2 text-white shadow-md shadow-primary/30 transition-transform duration-300 group-hover:-rotate-12">
+            <Pizza className="size-6" aria-hidden="true" />
+          </span>
           <span>
             Pizza<span className="text-primary">Hub</span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <MotionConfig reducedMotion="user">
+          <nav className="hidden items-center gap-1 rounded-full border border-border/70 bg-card/80 p-1 shadow-sm lg:flex" aria-label="Main navigation">
+            {links.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${active ? "text-primary-foreground" : "text-muted-foreground hover:text-primary"}`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-pill"
+                      className="absolute inset-0 rounded-full bg-primary shadow-sm shadow-primary/40"
+                      transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                    />
+                  )}
+                  <span className="relative">{link.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </MotionConfig>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 justify-self-end lg:flex">
           <ThemeToggle />
           {!isPending && user ? (
             <>
@@ -129,7 +148,7 @@ export default function Navbar() {
                     <AvatarImage src={user.image ?? undefined} alt={user.name} />
                     <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                   </Avatar>
-                  <span className="max-w-32 truncate text-sm font-medium">
+                  <span className="hidden max-w-28 truncate text-sm font-medium xl:inline">
                     {user.name}
                   </span>
                   <ChevronDown className="size-4 text-muted-foreground" />
@@ -168,13 +187,11 @@ export default function Navbar() {
           ) : null}
         </div>
 
-        <div className="ml-auto mr-2 md:hidden">
+        <div className="flex items-center gap-2 justify-self-end lg:hidden">
           <ThemeToggle />
-        </div>
-        <Button
+          <Button
           variant="outline"
           size="icon"
-          className="md:hidden"
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation"
@@ -185,13 +202,14 @@ export default function Navbar() {
           ) : (
             <Menu className="size-5" aria-hidden="true" />
           )}
-        </Button>
+          </Button>
+        </div>
       </div>
 
       {menuOpen && (
         <nav
           id="mobile-navigation"
-          className="border-t border-border bg-background px-4 py-4 md:hidden"
+          className="animate-page-in border-t border-border bg-background px-4 py-4 lg:hidden"
           aria-label="Mobile navigation"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-1">

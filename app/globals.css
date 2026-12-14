@@ -128,3 +128,54 @@
     @apply font-sans;
   }
 }
+
+@theme inline {
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 40s linear infinite;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-glow: glow 9s ease-in-out infinite;
+  --animate-page-in: page-in 0.45s ease-out backwards;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(2deg); }
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes glow {
+    0%, 100% { opacity: 0.55; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.12); }
+  }
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(10px); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  /* A soft warm wash behind every page. */
+  body {
+    background-image:
+      radial-gradient(60rem 30rem at 100% -5%, color-mix(in srgb, var(--chart-2) 12%, transparent), transparent 70%),
+      radial-gradient(50rem 28rem at -10% 20%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 70%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
