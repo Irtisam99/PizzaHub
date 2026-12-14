@@ -14,12 +14,13 @@ export default function SectionHeading({
 }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className="inline-flex rounded-full bg-accent px-3.5 py-2 text-sm font-semibold text-accent-foreground">
+      <p className="inline-flex rounded-full border border-primary/20 bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground">
         {eyebrow}
       </p>
-      <Heading id={id} className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+      <Heading id={id} className="mt-4 text-3xl font-extrabold tracking-tight text-balance text-foreground sm:text-5xl">
         {title}
       </Heading>
+      <span aria-hidden="true" className="mx-auto mt-4 block h-1.5 w-16 rounded-full bg-gradient-to-r from-primary to-chart-2" />
       <p className="mt-4 text-base leading-7 text-muted-foreground">{description}</p>
     </div>
   );

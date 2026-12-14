@@ -28,7 +28,7 @@ export default function WhyChoose() {
     <section
       id="why-choose"
       aria-labelledby="why-choose-title"
-      className="bg-background py-16 sm:py-20 lg:py-24"
+      className="py-20 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
@@ -40,14 +40,15 @@ export default function WhyChoose() {
           />
         </Reveal>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
           {benefits.map(({ icon: Icon, title, description }, index) => (
             <Reveal key={title} delay={index * 0.08} className="h-full">
-              <article className="h-full rounded-2xl border border-border/70 bg-card p-6 shadow-sm transition-transform duration-200 hover:-translate-y-1">
-                <span className="inline-flex size-11 items-center justify-center rounded-xl bg-accent text-primary">
-                  <Icon className="size-5" aria-hidden="true" />
+              <article className="group relative h-full overflow-hidden rounded-3xl border border-border/70 bg-card p-8 text-center shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-primary/10">
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 origin-left scale-x-0 bg-gradient-to-r from-primary to-chart-2 transition-transform duration-500 group-hover:scale-x-100" />
+                <span className="inline-flex size-16 items-center justify-center rounded-2xl bg-accent text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Icon className="size-7" aria-hidden="true" />
                 </span>
-                <h3 className="mt-5 text-lg font-semibold text-foreground">
+                <h3 className="mt-6 text-xl font-bold text-foreground">
                   {title}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">

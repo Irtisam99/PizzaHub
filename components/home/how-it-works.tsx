@@ -1,5 +1,6 @@
-import { ArrowRight, MapPin, Pizza, Truck } from "lucide-react";
+import { MapPin, Pizza, Truck } from "lucide-react";
 import Reveal from "@/components/home/reveal";
+import SectionHeading from "@/components/shared/section-heading";
 
 const steps = [
   {
@@ -24,55 +25,36 @@ export default function HowItWorks() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-title"
-      className="border-t border-border/70 bg-card py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-20 border-y border-border/60 bg-card/60 py-20 lg:py-28"
     >
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:items-center lg:px-8">
-        <Reveal className="max-w-xl">
-          <p className="inline-flex rounded-full bg-accent px-3.5 py-2 text-sm font-semibold text-accent-foreground">
-            Easy as 1, 2, 3
-          </p>
-          <h2
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
             id="how-it-works-title"
-            className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-          >
-            How PizzaHub Works
-          </h2>
-          <p className="mt-4 text-base leading-7 text-muted-foreground">
-            Your next pizza night is just a few simple steps away.
-          </p>
+            eyebrow="Easy as 1, 2, 3"
+            title="How PizzaHub Works"
+            description="Your next pizza night is just a few simple steps away."
+          />
         </Reveal>
 
-        <Reveal delay={0.08}>
-          <ol className="grid gap-4 sm:grid-cols-3">
-            {steps.map(({ icon: Icon, title, description }, index) => (
-              <li
-                key={title}
-                className="rounded-2xl border border-border/70 bg-background p-5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex size-10 items-center justify-center rounded-xl bg-accent text-primary">
-                    <Icon className="size-5" aria-hidden="true" />
+        <ol className="relative mt-14 grid gap-10 md:grid-cols-3">
+          {/* Dashed line joining the three steps on wide screens. */}
+          <li aria-hidden="true" className="absolute top-10 right-[16%] left-[16%] hidden border-t-2 border-dashed border-primary/30 md:block" />
+          {steps.map(({ icon: Icon, title, description }, index) => (
+            <li key={title} className="relative">
+              <Reveal delay={index * 0.15} className="group text-center">
+                <span className="relative mx-auto flex size-20 items-center justify-center rounded-full bg-card text-primary shadow-lg ring-1 ring-border transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Icon className="size-8" aria-hidden="true" />
+                  <span className="absolute -top-1 -right-1 flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-chart-2 text-xs font-bold text-white">
+                    {index + 1}
                   </span>
-                  {index < steps.length - 1 && (
-                    <ArrowRight
-                      className="hidden size-4 text-primary/60 sm:block"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span className="text-xs font-bold tracking-[0.16em] text-primary">
-                    0{index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-base font-semibold text-foreground">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  {description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+                </span>
+                <h3 className="mt-6 text-xl font-bold">{title}</h3>
+                <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-muted-foreground">{description}</p>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
