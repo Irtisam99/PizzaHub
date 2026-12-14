@@ -4,7 +4,7 @@ PizzaHub is a role based pizza ordering and delivery platform. Customers discove
 
 ## Links
 
-- Live site: _add after deployment_
+- Live site: https://pizzahub-steel.vercel.app
 - Client repository: https://github.com/Irtisam99/PizzaHub
 - Server repository: https://github.com/Irtisam99/PizzaHub-Server
 
