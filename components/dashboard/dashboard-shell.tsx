@@ -36,6 +36,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import ThemeToggle from "@/components/shared/theme-toggle";
 import { toast } from "@/components/ui/toast";
 
 type DashboardRole = "vendor" | "customer" | "admin";
@@ -241,14 +242,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               {role.charAt(0).toUpperCase() + role.slice(1)} dashboard
             </span>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href="/" />}
-          >
-            View site <ArrowUpRight aria-hidden="true" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/" />}>
+              View site <ArrowUpRight aria-hidden="true" />
+            </Button>
+          </div>
         </header>
         <div className="min-w-0 flex-1">{children}</div>
       </SidebarInset>

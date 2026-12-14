@@ -20,12 +20,19 @@ export const metadata: Metadata = {
     "Discover local pizza restaurants, explore their menus, and find your next favorite slice with PizzaHub.",
 };
 
+// Applies the saved theme before the first paint to avoid a flash.
+const themeScript = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Toaster>
           <SiteChrome>

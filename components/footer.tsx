@@ -6,7 +6,7 @@ const supportEmail = "pizzahub@gmail.com";
 
 export default function Footer() {
   return (
-    <footer className="bg-foreground text-background">
+    <footer className="bg-[#2d241f] text-[#fff8f0]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         <div className="space-y-4">
           <Link
@@ -19,7 +19,7 @@ export default function Footer() {
               Pizza<span className="text-red-300">Hub</span>
             </span>
           </Link>
-          <p className="max-w-xs text-sm leading-6 text-background/75">
+          <p className="max-w-xs text-sm leading-6 text-[#fff8f0]/75">
             Find neighborhood pizza spots, explore their menus, and enjoy
             something delicious.
           </p>
@@ -29,7 +29,7 @@ export default function Footer() {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide">
             Explore
           </h2>
-          <ul className="space-y-3 text-sm text-background/75">
+          <ul className="space-y-3 text-sm text-[#fff8f0]/75">
             <li>
               <Link className="transition-colors hover:text-red-300" href="/">
                 Home
@@ -50,7 +50,7 @@ export default function Footer() {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide">
             Your Account
           </h2>
-          <ul className="space-y-3 text-sm text-background/75">
+          <ul className="space-y-3 text-sm text-[#fff8f0]/75">
             <li>
               <Link
                 className="transition-colors hover:text-red-300"
@@ -76,7 +76,7 @@ export default function Footer() {
           </h2>
           <a
             href={`mailto:${supportEmail}`}
-            className="text-sm text-background/75 transition-colors hover:text-red-300"
+            className="text-sm text-[#fff8f0]/75 transition-colors hover:text-red-300"
           >
             {supportEmail}
           </a>
@@ -87,7 +87,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on Instagram"
-              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="flex size-9 items-center justify-center rounded-full text-[#fff8f0]/75 transition-colors hover:bg-[#fff8f0]/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaInstagram className="size-5" aria-hidden="true" />
             </a>
@@ -96,7 +96,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on Facebook"
-              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="flex size-9 items-center justify-center rounded-full text-[#fff8f0]/75 transition-colors hover:bg-[#fff8f0]/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaFacebookF className="size-4" aria-hidden="true" />
             </a>
@@ -105,7 +105,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PizzaHub on X"
-              className="flex size-9 items-center justify-center rounded-full text-background/75 transition-colors hover:bg-background/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+              className="flex size-9 items-center justify-center rounded-full text-[#fff8f0]/75 transition-colors hover:bg-[#fff8f0]/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
             >
               <FaXTwitter className="size-4" aria-hidden="true" />
             </a>
@@ -113,8 +113,8 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-background/15">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-background/60 sm:px-6 lg:px-8">
+      <div className="border-t border-[#fff8f0]/15">
+        <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-[#fff8f0]/60 sm:px-6 lg:px-8">
           &copy; {new Date().getFullYear()} PizzaHub. All rights reserved.
         </p>
       </div>

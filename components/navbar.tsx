@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ChevronDown, Menu, Pizza, X } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import ThemeToggle from "@/components/shared/theme-toggle";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardPath } from "@/lib/auth-redirect";
 import {
@@ -104,6 +105,7 @@ export default function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
           {!isPending && user ? (
             <>
               {dashboardPath && (
@@ -166,6 +168,9 @@ export default function Navbar() {
           ) : null}
         </div>
 
+        <div className="ml-auto mr-2 md:hidden">
+          <ThemeToggle />
+        </div>
         <Button
           variant="outline"
           size="icon"
