@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/toast";
+import { Spinner } from "@/components/ui/spinner";
 
 type AccountRole = "customer" | "vendor";
 
@@ -24,6 +25,7 @@ function showError(title: string, description: string) {
 export default function SignUpForm() {
   const [accountRole, setAccountRole] = useState<AccountRole>("customer");
   const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -73,6 +75,7 @@ export default function SignUpForm() {
       return;
     }
 
+    setSubmitting(true);
     try {
       const { error } = await authClient.signUp.email({
         name,
@@ -94,19 +97,25 @@ export default function SignUpForm() {
         title: "Account created successfully",
         type: "success",
       });
-      router.push("/");
+      router.push("/dashboard");
+      router.refresh();
     } catch {
       showError(
         "Could not create your account",
         "We could not reach the authentication service. Please try again.",
       );
+    } finally {
+      setSubmitting(false);
     }
   }
 
 const handleGoogleSignUp = async () => {
+  // Read on the server when Google redirects back and the account is created.
+  document.cookie = `ph_signup_role=${accountRole}; path=/; max-age=600; samesite=lax`;
   const { error } = await authClient.signIn.social({
     provider: "google",
-    callbackURL: "/",
+    callbackURL: "/dashboard",
+    errorCallbackURL: "/sign-up",
   });
 
   if (error) {
@@ -120,14 +129,14 @@ const handleGoogleSignUp = async () => {
   return (
     <main className="flex items-center justify-center bg-background px-4 py-10 sm:px-6 sm:py-14">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-xl md:grid-cols-[0.9fr_1.1fr]">
-        <aside className="relative hidden overflow-hidden bg-foreground p-10 text-background md:flex md:flex-col md:justify-between lg:p-12">
+        <aside className="relative hidden overflow-hidden bg-[#2d241f] p-10 text-[#fff8f0] md:flex md:flex-col md:justify-between lg:p-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[40px] border-background/10"
+            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[40px] border-[#fff8f0]/10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full border-[40px] border-background/10"
+            className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full border-[40px] border-[#fff8f0]/10"
           />
           <div className="relative flex items-center gap-3">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -138,18 +147,18 @@ const handleGoogleSignUp = async () => {
             </span>
           </div>
           <div className="relative space-y-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-background/75">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#fff8f0]/75">
               A slice of something good
             </p>
             <h2 className="max-w-sm text-4xl font-semibold leading-tight tracking-tight lg:text-5xl">
               Good pizza brings people together.
             </h2>
-            <p className="max-w-sm text-base leading-7 text-background/75">
+            <p className="max-w-sm text-base leading-7 text-[#fff8f0]/75">
               Find a new neighborhood favorite or bring your restaurant to
               PizzaHub.
             </p>
           </div>
-          <p className="relative text-sm text-background/60">
+          <p className="relative text-sm text-[#fff8f0]/60">
             Made for good food and good company.
           </p>
         </aside>
@@ -168,12 +177,65 @@ const handleGoogleSignUp = async () => {
               </p>
             </div>
 
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">Account role</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                  <input
+                    type="radio"
+                    name="role"
+                    value="customer"
+                    checked={accountRole === "customer"}
+                    onChange={() => setAccountRole("customer")}
+                    className="mt-1 accent-primary"
+                  />
+                  <span className="flex gap-2">
+                    <UserRound
+                      className="mt-0.5 size-4 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold">
+                        Customer
+                      </span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                        Find and order local favorites.
+                      </span>
+                    </span>
+                  </span>
+                </label>
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                  <input
+                    type="radio"
+                    name="role"
+                    value="vendor"
+                    checked={accountRole === "vendor"}
+                    onChange={() => setAccountRole("vendor")}
+                    className="mt-1 accent-primary"
+                  />
+                  <span className="flex gap-2">
+                    <Store
+                      className="mt-0.5 size-4 shrink-0 text-primary"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold">
+                        Restaurant owner
+                      </span>
+                      <span className="mt-1 block text-xs leading-5 text-muted-foreground">
+                        Share your menu and manage orders.
+                      </span>
+                    </span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
             <Button
               onClick={handleGoogleSignUp}
               type="button"
               variant="outline"
               className="h-11 w-full rounded-xl bg-card text-foreground"
-              title="Google sign-up will be connected later."
             >
               <FcGoogle className="size-5" aria-hidden="true" />
               Continue with Google
@@ -212,60 +274,6 @@ const handleGoogleSignUp = async () => {
                   className="h-11 rounded-xl bg-background"
                 />
               </div>
-
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Account role</legend>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                    <input
-                      type="radio"
-                      name="role"
-                      value="customer"
-                      checked={accountRole === "customer"}
-                      onChange={() => setAccountRole("customer")}
-                      className="mt-1 accent-primary"
-                    />
-                    <span className="flex gap-2">
-                      <UserRound
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        <span className="block text-sm font-semibold">
-                          Customer
-                        </span>
-                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                          Find and order local favorites.
-                        </span>
-                      </span>
-                    </span>
-                  </label>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-                    <input
-                      type="radio"
-                      name="role"
-                      value="vendor"
-                      checked={accountRole === "vendor"}
-                      onChange={() => setAccountRole("vendor")}
-                      className="mt-1 accent-primary"
-                    />
-                    <span className="flex gap-2">
-                      <Store
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        <span className="block text-sm font-semibold">
-                          Restaurant owner
-                        </span>
-                        <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                          Share your menu and manage orders.
-                        </span>
-                      </span>
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
 
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
@@ -310,9 +318,9 @@ const handleGoogleSignUp = async () => {
                 />
               </div>
 
-              <Button type="submit" className="h-11 w-full rounded-xl text-sm font-semibold">
-                Create account
-                <LockKeyhole className="size-4" aria-hidden="true" />
+              <Button type="submit" disabled={submitting} className="h-11 w-full rounded-xl text-sm font-semibold">
+                {submitting ? "Creating account..." : "Create account"}
+                {submitting ? <Spinner /> : <LockKeyhole className="size-4" aria-hidden="true" />}
               </Button>
             </form>
 

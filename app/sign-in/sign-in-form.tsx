@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import {authClient} from '@/lib/auth-client';
 import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
+import { getReturnPath } from "@/lib/auth-redirect";
+import { Spinner } from "@/components/ui/spinner";
 
 type Feedback = {
   type: "error" | "success";
@@ -24,6 +26,7 @@ function isValidEmail(email: string) {
 export default function SignInForm() {
   const router = useRouter();
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,6 +46,7 @@ export default function SignInForm() {
       return;
     }
 
+    setSubmitting(true);
     try {
       const { error } = await authClient.signIn.email({
         email,
@@ -62,15 +66,23 @@ export default function SignInForm() {
         title: "Login successfully",
         type: "success",
       });
-      router.push("/");
+      router.push(getReturnPath(window.location.search));
+      router.refresh();
     } catch {
-
+      toast.add({
+        title: "Login failed",
+        description: "We could not reach the authentication service. Please try again.",
+        type: "error",
+      });
+    } finally {
+      setSubmitting(false);
     }
   }
   const handleGoogleSignIn = async () => {
   const { error } = await authClient.signIn.social({
     provider: "google",
-    callbackURL: "/",
+    callbackURL: getReturnPath(window.location.search),
+    errorCallbackURL: "/sign-in",
   });
 
   if (error) {
@@ -84,14 +96,14 @@ export default function SignInForm() {
   return (
     <main className="flex items-center justify-center bg-background px-4 py-10 sm:px-6 sm:py-14">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-xl md:min-h-[560px] md:grid-cols-[0.9fr_1.1fr]">
-        <aside className="relative hidden overflow-hidden bg-foreground p-10 text-background md:flex md:flex-col md:justify-between lg:p-12">
+        <aside className="relative hidden overflow-hidden bg-[#2d241f] p-10 text-[#fff8f0] md:flex md:flex-col md:justify-between lg:p-12">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[40px] border-background/10"
+            className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[40px] border-[#fff8f0]/10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full border-[40px] border-background/10"
+            className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full border-[40px] border-[#fff8f0]/10"
           />
           <div className="relative flex items-center gap-3">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -102,18 +114,18 @@ export default function SignInForm() {
             </span>
           </div>
           <div className="relative space-y-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-background/75">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#fff8f0]/75">
               Welcome back
             </p>
             <h2 className="max-w-sm text-4xl font-semibold leading-tight tracking-tight lg:text-5xl">
               Your next favorite slice is waiting.
             </h2>
-            <p className="max-w-sm text-base leading-7 text-background/75">
+            <p className="max-w-sm text-base leading-7 text-[#fff8f0]/75">
               Sign in to discover neighborhood restaurants and follow your
               orders.
             </p>
           </div>
-          <p className="relative text-sm text-background/60">
+          <p className="relative text-sm text-[#fff8f0]/60">
             Made for good food and good company.
           </p>
         </aside>
@@ -137,7 +149,6 @@ export default function SignInForm() {
               type="button"
               variant="outline"
               className="h-11 w-full rounded-xl bg-card text-foreground"
-              title="Google sign-in will be connected later."
             >
               <FcGoogle className="size-5" aria-hidden="true" />
               Continue with Google
@@ -197,9 +208,9 @@ export default function SignInForm() {
                 </p>
               )}
 
-              <Button type="submit" className="h-11 w-full rounded-xl text-sm font-semibold">
-                Sign in
-                <LockKeyhole className="size-4" aria-hidden="true" />
+              <Button type="submit" disabled={submitting} className="h-11 w-full rounded-xl text-sm font-semibold">
+                {submitting ? "Signing in..." : "Sign in"}
+                {submitting ? <Spinner /> : <LockKeyhole className="size-4" aria-hidden="true" />}
               </Button>
             </form>
 
