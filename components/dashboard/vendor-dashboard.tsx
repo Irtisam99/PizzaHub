@@ -5,7 +5,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
-  ChartNoAxesCombined,
   Clock3,
   CreditCard,
   PackageCheck,
@@ -13,7 +12,6 @@ import {
   ShoppingBag,
   ShoppingBasket,
 } from "lucide-react";
-import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,18 +20,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useVendorDashboard } from "@/components/dashboard/vendor-data";
+import { BreakdownChart, OrdersChart } from "@/components/dashboard/charts";
+import StatCard from "@/components/dashboard/stat-card";
+import { ErrorState, PageLoader } from "@/components/shared/states";
+import { useApi } from "@/hooks/use-api";
+import { formatDate, initials } from "@/lib/format";
+import type { Order, Subscription, VendorStats } from "@/lib/types";
 import {
   VendorPageHeading,
   VendorStatusBadge,
 } from "@/components/dashboard/vendor-ui";
 
 export default function VendorDashboard() {
-  const { menuItems, orders, activeItems } = useVendorDashboard();
-  const pendingOrders = orders.filter((order) => order.status === "pending").length;
-  const acceptedOrders = orders.filter(
-    (order) => order.status === "accepted",
-  ).length;
+  const stats = useApi<VendorStats>("/api/stats/vendor");
+  const recent = useApi<Order[]>("/api/vendor/orders");
+  const plan = useApi<Subscription>("/api/subscription");
+
+  if (stats.loading) return <PageLoader label="Loading your dashboard..." />;
+  if (!stats.data) return <ErrorState message={stats.error ?? "Dashboard unavailable."} onRetry={stats.reload} />;
+
+  const { totalItems, activeItems, ordersByStatus, itemsByStatus, daily } = stats.data;
+  const pendingOrders = ordersByStatus.pending ?? 0;
+  const acceptedOrders = ordersByStatus.accepted ?? 0;
+  const orders = recent.data ?? [];
+  const planName = plan.data ? (plan.data.plan === "premium" ? "Premium" : "Free") : "-";
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -53,61 +63,19 @@ export default function VendorDashboard() {
           }
         />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            icon={<ShoppingBag />}
-            label="Total menu items"
-            value={menuItems.length.toString().padStart(2, "0")}
-            caption={menuItems.length ? "Across all approval statuses" : "No menu items yet"}
-            tone="red"
-          />
-          <StatCard
-            icon={<PackageCheck />}
-            label="Active items"
-            value={activeItems.toString().padStart(2, "0")}
-            caption="Approved and available"
-            tone="green"
-          />
-          <StatCard
-            icon={<Clock3 />}
-            label="Pending orders"
-            value={pendingOrders.toString().padStart(2, "0")}
-            caption={pendingOrders ? "Waiting for your response" : "No pending orders"}
-            tone="amber"
-          />
-          <StatCard
-            icon={<Check />}
-            label="Accepted orders"
-            value={acceptedOrders.toString().padStart(2, "0")}
-            caption={acceptedOrders ? "Ready to fulfill" : "No accepted orders"}
-            tone="brown"
-          />
+          <StatCard icon={<ShoppingBag />} label="Total menu items" value={totalItems} caption="Across all approval statuses" />
+          <StatCard icon={<PackageCheck />} label="Active items" value={activeItems} caption="Approved and available" tone="green" />
+          <StatCard icon={<Clock3 />} label="Pending orders" value={pendingOrders} caption="Waiting for your response" tone="amber" />
+          <StatCard icon={<Check />} label="Accepted orders" value={acceptedOrders} caption="Ready to fulfil" tone="brown" />
         </div>
 
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.8fr)]">
-          <Card className="min-w-0 border-border/70 shadow-none">
-            <CardHeader className="flex-row items-start justify-between gap-3 pb-0">
-              <div>
-                <CardTitle className="text-base">Order activity</CardTitle>
-                <CardDescription className="mt-1">
-                  Order volume over time
-                </CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-4">
-              <div
-                className="flex h-[230px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-center"
-                role="img"
-                aria-label="Order activity chart is empty because there is no order data yet"
-              >
-                <ChartNoAxesCombined className="size-8 text-muted-foreground/60" />
-                <p className="text-sm font-medium">No order activity yet</p>
-                <p className="text-xs text-muted-foreground">
-                  Order data will appear here when available.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
+        <div className="grid gap-4 xl:grid-cols-3">
+          <OrdersChart data={daily} />
+          <BreakdownChart
+            title="Menu status"
+            description="Your items by approval status"
+            data={(["approved", "pending", "rejected", "inactive"] as const).map((status) => ({ name: status, count: itemsByStatus[status] ?? 0 }))}
+          />
           <Card className="overflow-hidden border-border/70 shadow-none">
             <div className="h-1.5 bg-gradient-to-r from-primary via-orange-400 to-amber-300" />
             <CardHeader className="pb-3">
@@ -117,9 +85,9 @@ export default function VendorDashboard() {
                 </span>
                 <CreditCard className="size-5 text-primary" />
               </div>
-              <CardTitle className="pt-2 text-2xl">—</CardTitle>
+              <CardTitle className="pt-2 text-2xl">{planName}</CardTitle>
               <CardDescription>
-                Subscription details are not loaded.
+                {plan.data?.expiresAt ? `Valid until ${formatDate(plan.data.expiresAt)}` : "Up to 3 active menu items."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -164,12 +132,12 @@ export default function VendorDashboard() {
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-semibold">
-                    {order.initials}
+                    {initials(order.customer?.name ?? "?")}
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{order.customer}</p>
+                    <p className="truncate text-sm font-medium">{order.customer?.name ?? "Deleted user"}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {order.item} · {order.deliveryDate}
+                      {order.itemName} · {formatDate(order.deliveryDate)}
                     </p>
                   </div>
                 </div>
@@ -208,45 +176,5 @@ export default function VendorDashboard() {
         </Card>
       </div>
     </main>
-  );
-}
-
-function StatCard({
-  icon,
-  label,
-  value,
-  caption,
-  tone,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  caption: string;
-  tone: "red" | "green" | "amber" | "brown";
-}) {
-  const tones = {
-    red: "bg-primary/10 text-primary",
-    green: "bg-emerald-100 text-emerald-700",
-    amber: "bg-amber-100 text-amber-800",
-    brown: "bg-secondary text-secondary-foreground",
-  };
-
-  return (
-    <Card className="border-border/70 shadow-none">
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <p className="mt-2 text-2xl font-bold tracking-tight">{value}</p>
-          </div>
-          <span
-            className={`flex size-10 items-center justify-center rounded-xl ${tones[tone]}`}
-          >
-            {icon}
-          </span>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">{caption}</p>
-      </CardContent>
-    </Card>
   );
 }
