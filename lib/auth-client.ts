@@ -1,11 +1,10 @@
 import { createAuthClient } from "better-auth/react";
-import { auth } from "@/lib/auth";
-import { inferAdditionalFields } from "better-auth/client/plugins"
+import { inferAdditionalFields, jwtClient } from "better-auth/client/plugins";
+import type { auth } from "@/lib/auth";
 
-
+// The auth server is this Next.js app, so requests go to the current origin.
 export const authClient = createAuthClient({
-  baseURL: process.env.BETTER_AUTH_URL as string,
-  plugins: [inferAdditionalFields<typeof auth>()],
+  plugins: [inferAdditionalFields<typeof auth>(), jwtClient()],
 });
 
-export const { signIn, signUp, signOut, useSession } = authClient
+export const { signIn, signUp, signOut, useSession } = authClient;
