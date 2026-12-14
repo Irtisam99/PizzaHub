@@ -47,7 +47,7 @@ export default function Banner() {
                   href="/browse-menu"
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "h-12 rounded-full px-6 text-base shadow-sm shadow-primary/20"
+                    "shadow-sm shadow-primary/20"
                   )}
                 >
                   Explore Pizza Menu
