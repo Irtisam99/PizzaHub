@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { LockKeyhole, Pizza, Store, UserRound } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
@@ -123,8 +124,8 @@ const handleGoogleSignUp = async () => {
 
   return (
     <main className="flex items-center justify-center bg-background px-4 py-10 sm:px-6 sm:py-14">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-border bg-card shadow-xl md:grid-cols-[0.9fr_1.1fr]">
-        <aside className="relative hidden overflow-hidden bg-[#2d241f] p-10 text-[#fff8f0] md:flex md:flex-col md:justify-between lg:p-12">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/15 md:grid-cols-[0.9fr_1.1fr]">
+        <aside className="relative hidden overflow-hidden bg-gradient-to-br from-[#2d241f] via-[#3d231d] to-[#8f2a21] p-10 text-[#fff8f0] md:flex md:flex-col md:justify-between lg:p-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full border-[40px] border-[#fff8f0]/10"
@@ -132,6 +133,14 @@ const handleGoogleSignUp = async () => {
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-28 -left-20 size-72 rounded-full border-[40px] border-[#fff8f0]/10"
+          />
+          <Image
+            src="/pizza-hero.svg"
+            alt=""
+            width={300}
+            height={253}
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 bottom-14 w-64 animate-float opacity-45"
           />
           <div className="relative flex items-center gap-3">
             <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">

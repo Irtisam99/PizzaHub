@@ -44,7 +44,7 @@ export default function BrowseMenu() {
 
   return (
     <div className="space-y-8">
-      <div className="grid gap-3 rounded-2xl border border-border/70 bg-card p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+      <div className="grid gap-3 rounded-3xl border border-border/70 bg-card/95 p-5 shadow-xl shadow-primary/10 backdrop-blur sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
         <label className="relative block">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -105,7 +105,11 @@ export default function BrowseMenu() {
         <>
           <p className="text-sm text-muted-foreground">{menu.data.total} dishes found</p>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {menu.data.items.map((item) => <MenuItemCard key={item.id} item={item} />)}
+            {menu.data.items.map((item, index) => (
+              <div key={item.id} className="animate-page-in" style={{ animationDelay: `${(index % 8) * 60}ms` }}>
+                <MenuItemCard item={item} />
+              </div>
+            ))}
           </div>
           {menu.data.pages > 1 && (
             <nav aria-label="Pagination" className="flex items-center justify-center gap-4">

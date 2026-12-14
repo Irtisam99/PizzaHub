@@ -38,10 +38,10 @@ export default function ItemDetails({ itemId, userId, role }: { itemId: string; 
       <Link href="/browse-menu" className={buttonVariants({ variant: "ghost", className: "mb-6" })}>
         <ArrowLeft aria-hidden="true" /> Back to menu
       </Link>
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid animate-page-in gap-10 lg:grid-cols-2">
         <div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 bg-secondary">
-            <Image src={item.images[selected]} alt={item.itemName} fill loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
+          <div className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-border/70 bg-secondary shadow-2xl shadow-primary/15">
+            <Image src={item.images[selected]} alt={item.itemName} fill loading="eager" sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
           </div>
           {item.images.length > 1 && (
             <div className="mt-3 grid grid-cols-4 gap-3">
@@ -63,12 +63,12 @@ export default function ItemDetails({ itemId, userId, role }: { itemId: string; 
 
         <div className="space-y-6">
           <div>
-            <p className="text-sm font-semibold tracking-wide text-primary uppercase">{item.category}</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{item.itemName}</h1>
-            <p className="mt-3 text-2xl font-bold">{formatPrice(item.price)}</p>
+            <p className="inline-flex rounded-full border border-primary/20 bg-accent px-4 py-1.5 text-xs font-bold tracking-wide text-accent-foreground uppercase">{item.category}</p>
+            <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">{item.itemName}</h1>
+            <p className="mt-4 text-3xl font-extrabold text-primary">{formatPrice(item.price)}</p>
             <p className="mt-4 leading-7 text-muted-foreground">{item.description}</p>
           </div>
-          <dl className="space-y-2 text-sm">
+          <dl className="space-y-3 rounded-3xl border border-border/70 bg-card p-5 text-sm shadow-sm">
             <div className="flex items-center gap-2">
               <dt><MapPin className="size-4 text-primary" aria-label="Location" /></dt>
               <dd>{item.location}</dd>
