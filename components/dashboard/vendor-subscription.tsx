@@ -15,7 +15,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useVendorDashboard } from "@/components/dashboard/vendor-data";
+import { useState } from "react";
+import { ErrorState, PageLoader } from "@/components/shared/states";
+import { Spinner } from "@/components/ui/spinner";
+import { useApi } from "@/hooks/use-api";
+import { api, errorMessage } from "@/lib/api";
+import { formatDate, formatPrice } from "@/lib/format";
+import type { Subscription, VendorStats } from "@/lib/types";
 import { VendorPageHeading } from "@/components/dashboard/vendor-ui";
 import { toast } from "@/components/ui/toast";
 
@@ -33,16 +39,37 @@ const premiumFeatures = [
 ];
 
 export default function VendorSubscription() {
-  const { activeItems } = useVendorDashboard();
+  const { data: plan, error, loading, reload } = useApi<Subscription>("/api/subscription");
+  const stats = useApi<VendorStats>("/api/stats/vendor");
+  const [busy, setBusy] = useState(false);
 
-  function startUpgrade() {
-    toast.add({
-      title: "Subscription checkout is not connected",
-      description:
-        "Premium activation must happen after verified server-side Stripe confirmation.",
-      type: "error",
-    });
+  async function startUpgrade() {
+    setBusy(true);
+    try {
+      const { url } = await api<{ url: string }>("/api/subscription/checkout", { method: "POST" });
+      window.location.assign(url);
+    } catch (error) {
+      toast.add({ title: "Checkout not started", description: errorMessage(error), type: "error" });
+      setBusy(false);
+    }
   }
+
+  async function cancelPlan() {
+    setBusy(true);
+    try {
+      await api("/api/subscription/cancel", { method: "POST" });
+      toast.add({ title: "Subscription cancelled", description: "Premium stays until the period ends.", type: "success" });
+      reload();
+    } catch (error) {
+      toast.add({ title: "Could not cancel", description: errorMessage(error), type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) return <PageLoader label="Loading your subscription..." />;
+  if (error || !plan) return <ErrorState message={error ?? "Subscription unavailable."} onRetry={reload} />;
+  const premium = plan.plan === "premium";
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -58,14 +85,25 @@ export default function VendorSubscription() {
               <p className="text-sm font-medium text-muted-foreground">
                 Current subscription
               </p>
-              <p className="mt-1 text-xl font-bold">—</p>
+              <p className="mt-1 text-xl font-bold">{premium ? "Premium" : "Free"}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {activeItems} active menu items
+                {stats.data?.activeItems ?? 0} active menu items
               </p>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Subscription details are not loaded.
-            </p>
+            {premium ? (
+              <div className="flex flex-col items-start gap-2 sm:items-end">
+                <p className="text-sm text-muted-foreground">
+                  {plan.cancelAtPeriodEnd ? "Ends on" : "Renews on"} {plan.expiresAt ? formatDate(plan.expiresAt) : "-"}
+                </p>
+                {!plan.cancelAtPeriodEnd && (
+                  <Button variant="outline" size="sm" disabled={busy} onClick={cancelPlan}>
+                    Cancel subscription
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Upgrade to publish more than 3 items.</p>
+            )}
           </CardContent>
         </Card>
 
@@ -77,12 +115,13 @@ export default function VendorSubscription() {
           />
           <PlanCard
             name="Premium"
-            description="More room to grow and reach new customers."
+            description={`${formatPrice(plan.price)} per month. More room to grow.`}
             features={premiumFeatures}
             highlighted
             action={
-              <Button className="w-full gap-2" onClick={startUpgrade}>
-                Upgrade to Premium <ArrowRight aria-hidden="true" />
+              <Button className="w-full" onClick={startUpgrade} disabled={busy || premium}>
+                {busy && <Spinner />}
+                {premium ? "Current plan" : "Upgrade to Premium"} <ArrowRight aria-hidden="true" />
               </Button>
             }
           />
